@@ -1,0 +1,72 @@
+import sqlite3
+from dotenv import load_dotenv
+import os
+load_dotenv()
+
+
+tables  = [
+"""
+CREATE TABLE IF NOT EXISTS user (
+    id INTEGER PRIMARY KEY,
+    usename TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    email TEXT
+    );
+""",
+
+"""
+CREATE TABLE IF NOT EXISTS country (
+    id INTEGER  PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+
+    );
+""",
+
+"""
+CREATE TABLE IF NOT EXISTS city (
+    id INTEGER PRIMARY KEY,
+    name TEXT ,
+    country_id INTEGER NOT NULL,
+    card_count INTEGER NOT NULL DEFAULT 0,
+    building_count INTEGER NOT NULL DEFAULT 0,
+    up_neighbor INTEGER,
+    down_neighbor INTEGER,
+    left_neighbor INTEGER,
+    right_neighbor INTEGER,
+    FOREIGN KEY (up_neighbor) REFERENCES city(id),
+    FOREIGN KEY (down_neighbor) REFERENCES city(id),
+    FOREIGN KEY (left_neighbor) REFERENCES city(id),
+    FOREIGN KEY (right_neighbor) REFERENCES city(id),
+    FOREIGN KEY (country_id) REFERENCES country(id) ON DELETE CASCADE
+    );
+""",
+
+"""
+CREATE TABLE IF NOT EXISTS item (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    type TEXT NOT NULL
+    );
+""",
+"""
+CREATE TABLE IF NOT EXISTS inventory (
+    id INTEGER PRIMARY KEY,
+    item_id INTEGER NOT NULL,
+    city_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (item_id) REFERENCES item(id) ON DELETE CASCADE,
+    FOREIGN KEY (city_id) REFERENCES city(id) ON DELETE CASCADE
+    );
+"""
+
+]
+
+
+with sqlite3.connect(os.getenv("DB_URL")) as conn:
+    cur = conn.cursor()
+    for table in tables:
+        cur.execute(table)
+    conn.commit()
+    cur.close()
